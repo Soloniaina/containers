@@ -1,0 +1,17 @@
+{% extends "base.html" %}{% block title %}Bulletin {{ b.nom_fichier }}{% endblock %}
+{% block content %}
+<div class="no-print mb-2"><button class="btn btn-sm btn-outline-secondary" data-print>Imprimer / PDF</button> <a class="btn btn-sm btn-link" href="{% url 'paie:periode' b.periode.pk %}">Retour à la période</a></div>
+<div class="bulletin border p-3 p-md-4">
+{% if not b.valide %}<div class="filigrane">NON VALIDÉ</div>{% endif %}
+<div class="d-flex flex-wrap justify-content-between gap-2"><div><h1 class="h5 mb-0">Bulletin de paie</h1><div>{{ b.periode.societe.libelle }}</div></div>
+<div class="text-sm-end"><strong>Période : {{ b.periode.mois|date:"F Y" }}</strong><br><span class="small text-muted">{{ b.nom_fichier }}</span></div></div>
+<hr><div class="row small">
+<div class="col-sm-6 mb-2">Matricule : {{ b.contrat.collaborateur.matricule }}<br>Nom : <strong>{{ b.contrat.collaborateur.nom_complet }}</strong><br>N° CNaPS : {{ b.contrat.collaborateur.numero_cnaps|default:"—" }}<br>Enfants à charge : {{ b.contrat.collaborateur.nb_enfants_a_charge }}</div>
+<div class="col-sm-6 mb-2">Contrat : {{ b.contrat.numero }} ({{ b.contrat.get_type_contrat_display }})<br>Poste : {{ b.contrat.poste.libelle }}<br>Catégorie : {{ b.contrat.categorie.code }} — {{ b.contrat.get_college_display }}<br>Entrée : {{ b.contrat.date_entree_societe|date:"d/m/Y" }}</div></div>
+<div class="table-responsive"><table class="table table-sm mt-3"><thead><tr><th>Code</th><th>Libellé</th><th class="num">Nombre</th><th class="num">Base</th><th class="num">Taux sal.</th><th class="num">Montant salarial</th><th class="num">Taux pat.</th><th class="num">Montant patronal</th></tr></thead>
+{% for l in lignes %}<tr><td>{{ l.code }}</td><td>{{ l.libelle }}</td><td class="num">{{ l.nombre|default_if_none:"" }}</td><td class="num">{{ l.base|floatformat:0 }}</td><td class="num">{{ l.taux_salarial|default_if_none:"" }}</td><td class="num">{{ l.montant_salarial|floatformat:0 }}</td><td class="num">{{ l.taux_patronal|default_if_none:"" }}</td><td class="num">{% if l.montant_patronal %}{{ l.montant_patronal|floatformat:0 }}{% endif %}</td></tr>{% endfor %}
+<tr class="fw-semibold"><td></td><td>Salaire brut</td><td colspan="3"></td><td class="num">{{ b.brut|floatformat:0 }}</td><td></td><td class="num">{{ b.cotisations_patronales|floatformat:0 }}</td></tr>
+<tr><td></td><td>Base imposable IRSA</td><td colspan="3"></td><td class="num">{{ b.base_imposable|floatformat:0 }}</td><td colspan="2"></td></tr>
+<tr class="fw-bold table-light"><td></td><td>NET À PAYER</td><td colspan="3"></td><td class="num">{{ b.net_a_payer|floatformat:0 }} Ar</td><td colspan="2"></td></tr></table></div>
+<div class="small">Congés : acquis ce mois {{ b.conges_acquis }} j · pris {{ b.conges_pris }} j · solde {{ b.solde_conges }} j · Coût total employeur : {{ b.cout_total|floatformat:0 }} Ar</div>
+</div>{% endblock %}

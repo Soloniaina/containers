@@ -1,0 +1,76 @@
+{% extends "base.html" %}{% block title %}{{ col }}{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-start gap-2 mb-3">
+  <div><h1 class="h4 mb-0">{{ col.nom_complet }}</h1>
+  <div class="text-muted">Matricule {{ col.matricule }} · {% if col.actif %}Actif{% else %}Désactivé (lecture seule){% endif %} · Retraite le {{ col.date_retraite|date:"d/m/Y" }}</div></div>
+  <div class="d-flex flex-wrap gap-2">
+  {% if menus_ecriture.COLLABORATEURS and col.actif %}<a class="btn btn-outline-primary btn-sm" href="{% url 'personnel:modifier' col.pk %}">Modifier</a>
+  <form method="post" action="{% url 'personnel:desactiver' col.pk %}" data-confirm="Désactiver ce collaborateur ? Ses informations ne seront plus modifiables.">{% csrf_token %}<button class="btn btn-outline-danger btn-sm">Désactiver</button></form>{% endif %}
+  {% if menus_ecriture.CONTRATS and col.actif %}<a class="btn btn-primary btn-sm" href="{% url 'personnel:contrat_creer' col.pk %}">Créer un nouveau contrat</a>{% endif %}
+  </div>
+</div>
+<ul class="nav nav-tabs" role="tablist">
+<li class="nav-item"><button class="nav-link active" data-bs-toggle="tab" data-bs-target="#t-infos">Informations</button></li>
+<li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-contrats">Contrats ({{ contrats|length }})</button></li>
+<li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-docs">Fichiers {% if manquants %}<span class="badge text-bg-warning">{{ manquants|length }} manquant(s)</span>{% endif %}</button></li>
+<li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-sanctions">Sanctions</button></li>
+<li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-autres">Autres dispositions</button></li>
+<li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#t-hist">Historique</button></li>
+</ul>
+<div class="tab-content bg-white border border-top-0 p-3">
+<div class="tab-pane fade show active" id="t-infos"><div class="row">
+  <div class="col-xl-6"><div class="table-responsive"><table class="table table-sm">
+  <tr><th>Civilité / sexe</th><td>{{ col.get_civilite_display }} / {{ col.sexe }}</td></tr>
+  <tr><th>Naissance</th><td>{{ col.date_naissance|date:"d/m/Y" }} à {{ col.lieu_naissance }}</td></tr>
+  <tr><th>Nationalité</th><td>{{ col.nationalite }}{% if col.expatrie %} (expatrié){% endif %}</td></tr>
+  <tr><th>Pièce d'identité</th><td>{{ col.get_doc_identite_display }} n° {{ col.numero_document }}{% if col.date_expiration %}, expire le {{ col.date_expiration|date:"d/m/Y" }}{% endif %}</td></tr>
+  <tr><th>Adresse</th><td>{{ col.adresse_lot }}, {{ col.quartier }}, {{ col.code_postal }} {{ col.ville }}</td></tr>
+  <tr><th>Téléphone / e-mail</th><td>{{ col.telephone }} · {{ col.email_pro|default:col.email_perso }}</td></tr>
+  <tr><th>N° CNaPS</th><td>{{ col.numero_cnaps|default:"—" }}</td></tr>
+  <tr><th>Aptitude</th><td>{{ col.get_aptitude_display|default:"—" }} {{ col.observation_aptitude }}</td></tr>
+  <tr><th>Entrée dans le groupe</th><td>{{ col.date_entree_groupe|date:"d/m/Y" }}</td></tr>
+  </table></div></div>
+  <div class="col-xl-6"><div class="table-responsive"><table class="table table-sm">
+  <tr><th>Situation matrimoniale</th><td>{{ col.get_situation_matrimoniale_display|default:"—" }} {{ col.nom_conjoint }}</td></tr>
+  <tr><th>Enfants à charge</th><td>{{ col.nb_enfants_a_charge }}</td></tr>
+  {% for e in col.enfants.all %}<tr><td class="ps-4">{{ e.nom_prenoms }}</td><td>{{ e.date_naissance|date:"d/m/Y" }} ({{ e.age }} ans){% if not e.a_charge %} <span class="badge text-bg-warning">plus à charge</span>{% endif %}</td></tr>{% endfor %}
+  <tr><th>Contacts d'urgence</th><td>{% for p in col.contacts_urgence.all %}{{ p.nom }} {{ p.prenoms }} ({{ p.telephone }})<br>{% endfor %}</td></tr>
+  <tr><th>Mobile banking</th><td>{{ col.get_operateur_mobile_display }} {{ col.telephone_mobile_banking }}</td></tr>
+  <tr><th>Comptes bancaires</th><td>{% for b in col.comptes.all %}{{ b.banque.libelle }} {{ b.rib_masque }}{% if b.pourcentage %} ({{ b.pourcentage }} %){% elif b.montant_fixe %} ({{ b.montant_fixe|floatformat:0 }} Ar){% endif %}<br>{% empty %}—{% endfor %}</td></tr>
+  </table></div></div></div></div>
+
+<div class="tab-pane fade" id="t-contrats"><div class="table-responsive"><table class="table table-sm">
+<thead><tr><th>N°</th><th>Type</th><th>Société</th><th>Poste</th><th>Catégorie / collège</th><th>Début</th><th>Fin</th><th>Statut</th></tr></thead>
+{% for c in contrats %}<tr><td><a href="{% url 'personnel:contrat_detail' c.pk %}">{{ c.numero }}</a></td><td>{{ c.get_type_contrat_display }}</td><td>{{ c.societe.libelle }}</td><td>{{ c.poste.libelle }}</td><td>{{ c.categorie.code }} / {{ c.get_college_display }}</td><td>{{ c.date_debut|date:"d/m/Y" }}</td><td>{{ c.date_fin|date:"d/m/Y"|default:"—" }}</td><td>{{ c.get_statut_display }}</td></tr>
+{% empty %}<tr><td colspan="8" class="text-muted">Aucun contrat dans votre périmètre.</td></tr>{% endfor %}</table></div></div>
+
+<div class="tab-pane fade" id="t-docs">
+{% if manquants %}<div class="alert alert-warning py-2">Documents manquants : {{ manquants|join:", " }}</div>{% else %}<div class="alert alert-success py-2">Dossier complet.</div>{% endif %}
+<div class="table-responsive"><table class="table table-sm">{% for d in col.documents.all %}<tr><td>✓ {{ d.get_type_document_display }}</td><td>{{ d.libelle }}</td><td>{{ d.ajoute_le|date:"d/m/Y H:i" }}</td><td>{% if menus_lisibles.DOCUMENTS %}<a href="{% url 'personnel:telecharger_document' d.pk %}">Télécharger</a>{% endif %}</td></tr>{% endfor %}</table></div>
+{% if menus_ecriture.DOCUMENTS and col.actif %}<form method="post" enctype="multipart/form-data" action="{% url 'personnel:ajouter_document' col.pk %}" class="row">{% csrf_token %}
+{% for f in doc_form %}{% include "_champ.html" with col="col-sm-6 col-xl-3" %}{% endfor %}<div class="col-auto d-flex align-items-end mb-2"><button class="btn btn-sm btn-primary">Ajouter</button></div></form>
+<p class="form-text">Formats acceptés : PDF, JPG, PNG, Word, Excel — 10 Mo maximum. Le contenu réel du fichier est vérifié.</p>{% endif %}
+</div>
+
+<div class="tab-pane fade" id="t-sanctions">
+<div class="table-responsive"><table class="table table-sm">{% for s in col.sanctions.all %}<tr><td>{{ s.date_sanction|date:"d/m/Y" }}</td><td>{{ s.get_sanction_display }} {{ s.precision_autre }}</td><td>{{ s.motif }}</td><td>{% if s.duree_mise_a_pied %}{{ s.duree_mise_a_pied }} j{% endif %}</td></tr>{% empty %}<tr><td class="text-muted">Aucune sanction.</td></tr>{% endfor %}</table></div>
+{% if menus_ecriture.COLLABORATEURS and col.actif %}<form method="post" enctype="multipart/form-data" action="{% url 'personnel:ajouter_sanction' col.pk %}" class="row">{% csrf_token %}
+{% for f in sanction_form %}{% include "_champ.html" with col="col-sm-6 col-xl-3" %}{% endfor %}<div class="col-12"><button class="btn btn-sm btn-primary">Enregistrer la sanction</button> <span class="form-text">Une mise à pied crée automatiquement l'absence correspondante.</span></div></form>{% endif %}
+</div>
+
+<div class="tab-pane fade" id="t-autres"><h2 class="h6">Demande de matériel informatique (DSI)</h2>
+{% for d in col.demandes_materiel.all %}<div class="small">{{ d.envoyee_le|date:"d/m/Y" }} : {% if d.email_pro %}e-mail pro, {% endif %}{{ d.get_ordinateur_display }} {% if d.telephone_flotte %}téléphone flotte {% endif %}{{ d.autres }}</div>{% endfor %}
+{% if menus_ecriture.AUTRES_DISPOSITIONS %}<form method="post" action="{% url 'personnel:demande_materiel' col.pk %}" class="row mt-2">{% csrf_token %}
+{% for f in materiel_form %}{% include "_champ.html" with col="col-sm-6 col-xl-3" %}{% endfor %}<div class="col-12"><button class="btn btn-sm btn-primary">Envoyer la demande</button></div></form>{% endif %}
+<p class="text-muted small mt-3">Assurances santé et visas : prévus au lot 2.</p></div>
+
+<div class="tab-pane fade" id="t-hist">
+<h2 class="h6">Modifications du dossier collaborateur</h2>
+<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Date</th><th>Par</th><th>Action</th><th>Champs modifiés</th></tr></thead>
+{% for d, u, t, champs in historique %}<tr><td>{{ d|date:"d/m/Y H:i" }}</td><td>{{ u|default:"système" }}</td><td>{{ t }}</td><td class="small">{{ champs }}</td></tr>{% endfor %}</table></div>
+<h2 class="h6 mt-3">Modifications des contrats</h2>
+<div class="table-responsive"><table class="table table-sm"><thead><tr><th>Date</th><th>Par</th><th>Contrat</th><th>Champ</th><th>Ancienne valeur</th><th>Nouvelle valeur</th></tr></thead>
+{% for d, u, n, champ, old, new in hist_contrats %}<tr><td>{{ d|date:"d/m/Y H:i" }}</td><td>{{ u|default:"système" }}</td><td>{{ n }}</td><td>{{ champ }}</td><td>{{ old|default:"—" }}</td><td>{{ new|default:"—" }}</td></tr>{% empty %}<tr><td colspan="6" class="text-muted">Aucune modification.</td></tr>{% endfor %}</table></div>
+</div>
+</div>
+{% endblock %}

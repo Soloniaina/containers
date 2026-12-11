@@ -1,0 +1,47 @@
+{% extends "base.html" %}{% block title %}Consignes de paie{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h1 class="h4 mb-0">Consignes de paie — {{ mois|date:"F Y" }}</h1>
+<form method="get" class="d-flex gap-2 flex-grow-1 flex-md-grow-0"><input type="month" name="mois" value="{{ mois|date:'Y-m' }}" class="form-control form-control-sm"><button class="btn btn-sm btn-outline-primary">Afficher</button></form></div>
+
+<div class="card mb-3"><div class="card-header fw-semibold">Récapitulatif avant traitement</div>
+<div class="table-responsive"><table class="table table-sm mb-0"><thead><tr><th>Rubrique</th><th>Libellé</th><th class="num">Lignes</th><th class="num">Total nombre</th><th class="num">Total montant</th></tr></thead>
+{% for code, r in recap %}<tr><td>{{ code }}</td><td>{{ r.libelle }}</td><td class="num">{{ r.n }}</td><td class="num">{{ r.nombre|floatformat:2 }}</td><td class="num">{{ r.montant|floatformat:0 }}</td></tr>{% empty %}<tr><td colspan="5" class="text-muted">Aucune consigne.</td></tr>{% endfor %}
+<tr><td colspan="2">Absences</td><td class="num">{{ absences|length }}</td><td></td><td></td></tr>
+<tr><td colspan="2">Acomptes</td><td class="num">{{ acomptes|length }}</td><td></td><td></td></tr></table></div></div>
+
+{% if menus_ecriture.CONSIGNES_PAIE %}
+<div class="row">
+<div class="col-lg-6"><form method="post" action="{% url 'paie:saisir_element' %}" class="card card-body mb-3">{% csrf_token %}
+<div class="fw-semibold mb-2">Saisir une variable, un composant contractuel ou une opération</div><div class="row">
+{% for f in element_form %}{% include "_champ.html" with col="col-sm-6 col-xxl-4" %}{% endfor %}</div>
+<div class="form-text mb-2">Variable : renseigner la période. Composant / opération : date de début (et de fin). Le contrat valide est retrouvé par le matricule. Opérations : contrôle de la quotité cessible (1/3 du salaire de base).</div>
+<button class="btn btn-sm btn-primary">Enregistrer</button></form></div>
+<div class="col-lg-6"><form method="post" enctype="multipart/form-data" action="{% url 'paie:saisir_absence' %}" class="card card-body mb-3">{% csrf_token %}
+<div class="fw-semibold mb-2">Saisir une absence</div><div class="row">
+{% for f in absence_form %}{% include "_champ.html" with col="col-sm-6 col-xxl-4" %}{% endfor %}</div>
+<button class="btn btn-sm btn-primary">Enregistrer</button></form>
+<form method="post" action="{% url 'paie:saisir_acompte' %}" class="card card-body mb-3">{% csrf_token %}
+<div class="fw-semibold mb-2">Saisir un acompte</div><div class="row">
+{% for f in acompte_form %}{% include "_champ.html" with col="col-sm-6 col-xxl-4" %}{% endfor %}</div>
+<button class="btn btn-sm btn-primary">Enregistrer</button></form>
+<form method="post" enctype="multipart/form-data" action="{% url 'paie:importer_variables' %}" class="card card-body mb-3">{% csrf_token %}
+<div class="fw-semibold mb-2">Importer des variables (CSV)</div><div class="row">{% for f in import_form %}{% include "_champ.html" with col="col-sm-8" %}{% endfor %}
+<div class="col-auto d-flex align-items-end mb-2"><button class="btn btn-sm btn-outline-primary">Importer</button></div></div></form></div>
+</div>{% endif %}
+
+<h2 class="h6">Éléments de paie actifs sur le mois</h2>
+<div class="table-responsive"><table class="table table-sm bg-white"><thead><tr><th>Matricule</th><th>Nom</th><th>Contrat</th><th>Rubrique</th><th>Période</th><th class="num">Nombre</th><th class="num">Montant</th><th></th></tr></thead>
+{% for e in elements %}<tr><td>{{ e.contrat.collaborateur.matricule }}</td><td>{{ e.contrat.collaborateur.nom_complet }}</td><td>{{ e.contrat.numero }}</td><td>{{ e.rubrique }}</td>
+<td>{% if e.periode %}{{ e.periode|date:"m/Y" }}{% else %}{{ e.date_debut|date:"d/m/Y" }} → {{ e.date_fin|date:"d/m/Y"|default:"…" }}{% endif %}</td><td class="num">{{ e.nombre|default:"" }}</td><td class="num">{{ e.montant|floatformat:0 }}</td>
+<td>{% if menus_ecriture.CONSIGNES_PAIE %}<form method="post" action="{% url 'paie:supprimer_consigne' 'element' e.pk %}" data-confirm="Supprimer cet élément ?">{% csrf_token %}<input type="hidden" name="retour" value="{{ request.get_full_path }}"><button class="btn btn-link btn-sm text-danger p-0">Supprimer</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="8" class="text-muted">Aucun.</td></tr>{% endfor %}</table></div>
+
+<h2 class="h6">Absences</h2>
+<div class="table-responsive"><table class="table table-sm bg-white"><thead><tr><th>Matricule</th><th>Nom</th><th>Type</th><th>Du</th><th>Au</th><th class="num">Jours</th><th></th></tr></thead>
+{% for a in absences %}<tr><td>{{ a.contrat.collaborateur.matricule }}</td><td>{{ a.contrat.collaborateur.nom_complet }}</td><td>{{ a.type_absence }}</td><td>{{ a.date_debut|date:"d/m/Y" }} {{ a.debut_demi }}</td><td>{{ a.date_fin|date:"d/m/Y" }} {{ a.fin_demi }}</td><td class="num">{{ a.duree }}</td>
+<td>{% if menus_ecriture.CONSIGNES_PAIE and not a.verrouillee %}<form method="post" action="{% url 'paie:supprimer_consigne' 'absence' a.pk %}" data-confirm="Supprimer cette absence ?">{% csrf_token %}<button class="btn btn-link btn-sm text-danger p-0">Supprimer</button></form>{% endif %}</td></tr>
+{% empty %}<tr><td colspan="7" class="text-muted">Aucune.</td></tr>{% endfor %}</table></div>
+
+<h2 class="h6">Acomptes</h2>
+<div class="table-responsive"><table class="table table-sm bg-white">{% for a in acomptes %}<tr><td>{{ a.contrat.collaborateur.matricule }}</td><td>{{ a.contrat.collaborateur.nom_complet }}</td><td>{{ a.get_type_acompte_display }}</td><td class="num">{{ a.montant|floatformat:0 }}</td><td>{% if a.paye %}Payé{% endif %}</td></tr>{% empty %}<tr><td class="text-muted">Aucun.</td></tr>{% endfor %}</table></div>
+{% endblock %}

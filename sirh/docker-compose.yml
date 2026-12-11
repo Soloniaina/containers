@@ -1,0 +1,50 @@
+# Déploiement de référence : PostgreSQL (réseau interne uniquement), application, reverse proxy TLS,
+# planificateur (alertes quotidiennes, sauvegarde nocturne, test de restauration hebdomadaire).
+services:
+  db:
+    image: postgres:17
+    restart: unless-stopped
+    env_file: .env
+    volumes: [pgdata:/var/lib/postgresql/data]
+    networks: [interne]
+    healthcheck: {test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER}"], interval: 10s, retries: 5}
+
+  web:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment: {POSTGRES_HOST: db, MEDIA_ROOT: /app/media, BACKUP_STATUS_FILE: /backups/status.json}
+    volumes: [media:/app/media, backups:/backups:ro]
+    depends_on: {db: {condition: service_healthy}}
+    networks: [interne]
+    command: sh -c "python manage.py migrate --noinput && gunicorn config.wsgi --bind 0.0.0.0:8000 --workers 4 --access-logfile -"
+
+  scheduler:
+    build: .
+    restart: unless-stopped
+    env_file: .env
+    environment:
+      POSTGRES_HOST: db
+      MEDIA_ROOT: /app/media
+      BACKUP_DIR: /backups
+      BACKUP_STATUS_FILE: /backups/status.json
+      BACKUP_PASSPHRASE_FILE: /run/secrets/backup_passphrase
+    volumes: [media:/app/media:ro, backups:/backups]
+    secrets: [backup_passphrase]
+    depends_on: {db: {condition: service_healthy}}
+    networks: [interne]
+    command: ["sh", "scripts/scheduler.sh"]
+
+  nginx:
+    image: nginx:1.27-alpine
+    restart: unless-stopped
+    ports: ["443:443", "80:80"]
+    volumes: [./deploy/nginx.conf:/etc/nginx/conf.d/default.conf:ro, ./deploy/certs:/etc/nginx/certs:ro]
+    depends_on: [web]
+    networks: [interne]
+
+secrets:
+  backup_passphrase: {file: ./deploy/secrets/backup_passphrase}
+
+volumes: {pgdata: {}, media: {}, backups: {}}
+networks: {interne: {}}

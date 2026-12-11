@@ -1,0 +1,19 @@
+{% extends "base.html" %}{% block title %}Collaborateurs{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h1 class="h4 mb-0">Collaborateurs</h1>
+{% if menus_ecriture.COLLABORATEURS %}<a class="btn btn-primary" href="{% url 'personnel:creer' %}">Créer un collaborateur</a>{% endif %}</div>
+<form class="card card-body mb-3" method="get"><div class="row">
+{% for f in form %}{% include "_champ.html" with col="col-6 col-lg-4 col-xl-2" %}{% endfor %}
+</div><div><button class="btn btn-outline-primary btn-sm">Rechercher</button> <a href="?" class="btn btn-link btn-sm">Réinitialiser</a></div></form>
+<div class="table-responsive"><table class="table table-sm table-hover bg-white">
+<thead><tr><th>Matricule</th><th>Nom et prénoms</th><th>Société(s)</th><th>Entrée groupe</th><th>Statut</th></tr></thead>
+<tbody>{% for c in page %}<tr>
+<td><a href="{% url 'personnel:detail' c.pk %}">{{ c.matricule }}</a></td><td>{{ c.nom_complet }}</td>
+<td>{% for k in c.contrats.all %}{% if k.statut == 'VALIDE' %}{{ k.societe.code }} {% endif %}{% endfor %}</td>
+<td>{{ c.date_entree_groupe|date:"d/m/Y" }}</td>
+<td>{% if c.actif %}<span class="badge text-bg-success">Actif</span>{% else %}<span class="badge text-bg-secondary">Inactif</span>{% endif %}</td>
+</tr>{% empty %}<tr><td colspan="5" class="text-muted">Aucun résultat.</td></tr>{% endfor %}</tbody></table></div>
+<nav>{% if page.has_previous %}<a href="?{{ request.GET.urlencode }}&page={{ page.previous_page_number }}">← Précédent</a>{% endif %}
+<span class="mx-2 small">Page {{ page.number }} / {{ page.paginator.num_pages }} ({{ page.paginator.count }} collaborateurs)</span>
+{% if page.has_next %}<a href="?{{ request.GET.urlencode }}&page={{ page.next_page_number }}">Suivant →</a>{% endif %}</nav>
+{% endblock %}

@@ -1,0 +1,30 @@
+{% extends "base.html" %}{% load static %}{% block title %}Tableau de bord KPI{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3"><h1 class="h4 mb-0">Tableau de bord RH et paie</h1>
+<form method="get" class="d-flex gap-2 flex-grow-1 flex-md-grow-0"><select name="societe" class="form-select form-select-sm"><option value="">Toutes mes sociétés</option>{% for s in societes %}<option value="{{ s.pk }}"{% if societe == s %} selected{% endif %}>{{ s.libelle }}</option>{% endfor %}</select><button class="btn btn-sm btn-outline-primary">Filtrer</button></form></div>
+<div class="row g-2 mb-3">
+<div class="col-6 col-md-4 col-xl-2"><div class="card kpi-card card-body"><div class="libelle">Effectif actif</div><div class="valeur">{{ k.effectif }}</div></div></div>
+<div class="col-6 col-md-4 col-xl-2"><div class="card kpi-card card-body"><div class="libelle">Turnover (12 mois)</div><div class="valeur">{{ k.turnover }} %</div></div></div>
+<div class="col-6 col-md-4 col-xl-2"><div class="card kpi-card card-body"><div class="libelle">Absentéisme du mois (hors congés)</div><div class="valeur">{{ k.absenteisme }} %</div></div></div>
+<div class="col-6 col-md-4 col-xl-2"><div class="card kpi-card card-body"><div class="libelle">Âge moyen / ancienneté</div><div class="valeur">{{ k.age_moyen }} / {{ k.anciennete_moyenne }} ans</div></div></div>
+<div class="col-6 col-md-4 col-xl-2"><div class="card kpi-card card-body"><div class="libelle">Taux de féminisation</div><div class="valeur">{{ k.taux_feminisation }} %</div></div></div>
+<div class="col-6 col-md-4 col-xl-2"><div class="card kpi-card card-body"><div class="libelle">Dossiers complets</div><div class="valeur">{{ k.dossiers_complets }} %</div></div></div>
+{% if k.dernier_mois_paie %}
+<div class="col-12 col-sm-6 col-xl-3"><div class="card kpi-card card-body"><div class="libelle">Masse salariale brute ({{ k.dernier_mois_paie.periode__mois|date:"m/Y" }})</div><div class="valeur">{{ k.dernier_mois_paie.brut|floatformat:0 }} Ar</div></div></div>
+<div class="col-12 col-sm-6 col-xl-3"><div class="card kpi-card card-body"><div class="libelle">Coût total employeur</div><div class="valeur">{{ k.dernier_mois_paie.cout|floatformat:0 }} Ar</div></div></div>
+<div class="col-6 col-md-4 col-xl-2"><div class="card kpi-card card-body"><div class="libelle">ETP payés</div><div class="valeur">{{ k.dernier_mois_paie.etp|floatformat:1 }}</div></div></div>
+<div class="col-6 col-md-4 col-xl-2"><div class="card kpi-card card-body"><div class="libelle">Coût moyen par ETP</div><div class="valeur">{{ k.cout_moyen|floatformat:0 }}</div></div></div>
+<div class="col-6 col-md-4 col-xl-2"><div class="card kpi-card card-body"><div class="libelle">Heures sup. / heures</div><div class="valeur">{{ k.taux_hs }} %</div></div></div>
+{% endif %}
+</div>
+<div class="row g-3">
+<div class="col-lg-6"><div class="card card-body"><div class="fw-semibold mb-2">Entrées et sorties (12 mois)</div><div class="chart-box"><canvas id="ch-mouvements"></canvas></div></div></div>
+<div class="col-lg-6"><div class="card card-body"><div class="fw-semibold mb-2">Masse salariale et coût employeur</div><div class="chart-box"><canvas id="ch-masse"></canvas></div></div></div>
+<div class="col-lg-4"><div class="card card-body"><div class="fw-semibold mb-2">Effectif par collège</div><div class="chart-box"><canvas id="ch-college"></canvas></div></div></div>
+<div class="col-lg-4"><div class="card card-body"><div class="fw-semibold mb-2">Effectif par type de contrat</div><div class="chart-box"><canvas id="ch-type"></canvas></div></div></div>
+<div class="col-lg-4"><div class="card card-body"><div class="fw-semibold mb-2">Pyramide des âges</div><div class="chart-box"><canvas id="ch-pyramide"></canvas></div></div></div>
+</div>
+{% if hab.est_admin %}<p class="small text-muted mt-3">Sécurité : {{ k.echecs_connexion_24h }} échec(s) de connexion sur 24 h.</p>{% endif %}
+{{ charts|json_script:"charts-data" }}
+{% endblock %}
+{% block scripts %}<script src="{% static 'vendor/chart.umd.min.js' %}"></script>{% endblock %}
