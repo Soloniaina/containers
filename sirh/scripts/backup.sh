@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Sauvegarde chiffrée du SIRH : base PostgreSQL + fichiers (dossiers du personnel).
+# Sauvegarde chiffrée de GESTION RH : base PostgreSQL + fichiers (dossiers du personnel).
 #
 #  - pg_dump au format custom (restauration sélective possible) + archive des fichiers
 #  - chiffrement GPG : à clé publique si BACKUP_GPG_RECIPIENT est défini (recommandé :

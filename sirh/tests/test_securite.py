@@ -109,7 +109,7 @@ class EcransTest(Base):
         call_command("donnees_demo", nb=12, stdout=open("/dev/null", "w"))
         admin = User.objects.get(username="admin")
         self.client.force_login(admin)
-        p = PeriodePaie.objects.filter(societe__code="BSNIND").order_by("-mois").first()
+        p = PeriodePaie.objects.filter(societe__code="IND").order_by("-mois").first()
         self.client.post(reverse("paie:lancer", args=[p.pk]))
         b = p.bulletins.first()
         c = b.contrat

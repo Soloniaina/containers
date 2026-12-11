@@ -2,9 +2,9 @@
 {% block content %}
 <h1 class="h4">Traitement de paie</h1>
 {% if menus_ecriture.TRAITEMENT_PAIE %}<form method="post" class="card card-body mb-3">{% csrf_token %}<div class="row">
-{% for f in form %}{% include "_champ.html" with col="col-md-3" %}{% endfor %}<div class="col-md-3 mt-4"><button class="btn btn-primary btn-sm">Ouvrir la période</button></div></div></form>{% endif %}
-<table class="table table-sm bg-white"><thead><tr><th>Société</th><th>Mois</th><th>Statut</th><th class="num">Bulletins</th><th class="num">Masse brute</th><th class="num">Net à payer</th></tr></thead>
+{% for f in form %}{% include "_champ.html" with col="col-sm-6 col-xl-3" %}{% endfor %}<div class="col-auto d-flex align-items-end mb-2"><button class="btn btn-primary btn-sm">Ouvrir la période</button></div></div></form>{% endif %}
+<div class="table-responsive"><table class="table table-sm bg-white"><thead><tr><th>Société</th><th>Mois</th><th>Statut</th><th class="num">Bulletins</th><th class="num">Masse brute</th><th class="num">Net à payer</th></tr></thead>
 {% for p in periodes %}<tr><td>{{ p.societe.libelle }}</td><td><a href="{% url 'paie:periode' p.pk %}">{{ p.mois|date:"F Y" }}</a></td>
 <td><span class="badge {% if p.statut == 'CLOTUREE' %}text-bg-dark{% elif p.statut == 'VALIDEE' %}text-bg-success{% elif p.statut == 'CALCULEE' %}text-bg-warning{% else %}text-bg-light{% endif %}">{{ p.get_statut_display }}</span></td>
-<td class="num">{{ p.nb }}</td><td class="num">{{ p.masse|floatformat:0 }}</td><td class="num">{{ p.net|floatformat:0 }}</td></tr>{% endfor %}</table>
+<td class="num">{{ p.nb }}</td><td class="num">{{ p.masse|floatformat:0 }}</td><td class="num">{{ p.net|floatformat:0 }}</td></tr>{% endfor %}</table></div>
 {% endblock %}

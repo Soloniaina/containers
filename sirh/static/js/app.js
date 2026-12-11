@@ -17,7 +17,7 @@ document.querySelectorAll("[data-print]").forEach(function (b) { b.addEventListe
   var el = document.getElementById("charts-data");
   if (!el || typeof Chart === "undefined") return;
   var d = JSON.parse(el.textContent);
-  var bleu = "#1f4e5f", vert = "#3a9d6e", orange = "#e08a2e", gris = "#9aa7b2";
+  var bleu = "#1d6475", vert = "#2a9d8f", orange = "#e08a2e", gris = "#9aa7b2";
   var palette = [bleu, vert, orange, "#7b5ea7", gris, "#c94c4c"];
   var fmt = new Intl.NumberFormat("fr-FR");
   function mk(id, cfg) { var c = document.getElementById(id); if (c) new Chart(c, cfg); }

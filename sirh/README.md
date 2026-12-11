@@ -1,4 +1,4 @@
-# SIRH Basan — lot 1
+# GESTION RH — lot 1
 
 Application de gestion RH et paie (droit malgache) : administration du personnel, contrats,
 consignes et traitement de paie, validation à quatre yeux, clôture, alertes, tableau de bord KPI,
@@ -17,7 +17,7 @@ python manage.py runserver
 ```
 
 Ouvrir http://127.0.0.1:8000. Comptes de démonstration : `admin` (tout), `gestionnaire`
-(paie Basan Industrie), `validateur` (valide et clôture), `lecteur` (lecture seule).
+(paie Société Industrie), `validateur` (valide et clôture), `lecteur` (lecture seule).
 Scénario conseillé : *gestionnaire* → Traitement → période du mois → « Lancer le traitement »,
 puis *validateur* → « Valider » → « Clôturer ».
 
@@ -32,7 +32,7 @@ Tests : `DJANGO_DEBUG=1 python manage.py test tests` (39 tests).
 3. `docker compose up -d --build`, puis
    `docker compose exec web python manage.py init_referentiels` et
    `docker compose exec web python manage.py createsuperuser`.
-4. SSO : créer le keytab `HTTP/sirh.basan.local`, activer les lignes « SSO » de
+4. SSO : créer le keytab `HTTP/rh.entreprise.local`, activer les lignes « SSO » de
    `deploy/nginx.conf` et `SSO_REMOTE_USER_ENABLED=true`.
 5. Dans *Paramétrage* : sociétés, affectations, postes, banques, OSIE, puis profils
    (sociétés + collèges + droits par menu) et rattachement des comptes.

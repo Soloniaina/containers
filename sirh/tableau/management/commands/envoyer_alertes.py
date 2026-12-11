@@ -61,6 +61,6 @@ class Command(BaseCommand):
             if not blocs:
                 continue
             corps = render_to_string("tableau/email_alertes.txt", {"blocs": blocs, "user": user})
-            send_mail(f"[SIRH] Alertes RH du {jour:%d/%m/%Y}", corps, None, [user.email])
+            send_mail(f"[GESTION RH] Alertes RH du {jour:%d/%m/%Y}", corps, None, [user.email])
             envoyes += 1
         self.stdout.write(self.style.SUCCESS(f"{envoyes} e-mail(s) d'alerte envoyé(s)."))

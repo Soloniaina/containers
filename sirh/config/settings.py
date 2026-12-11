@@ -1,5 +1,5 @@
 """
-Paramètres du SIRH Basan.
+Paramètres de l'application GESTION RH.
 
 Toute valeur sensible (clé secrète, mots de passe, clé de chiffrement) est lue
 dans l'environnement : rien de secret n'est versionné.
@@ -216,6 +216,7 @@ EMAIL_PORT = env("EMAIL_PORT", "25", int)
 EMAIL_USE_TLS = env("EMAIL_USE_TLS", "false", bool)
 EMAIL_HOST_USER = env("EMAIL_HOST_USER", "")
 EMAIL_HOST_PASSWORD = env("EMAIL_HOST_PASSWORD", "")
+APP_NOM = env("APP_NOM", "GESTION RH")
 DEFAULT_FROM_EMAIL = env("DEFAULT_FROM_EMAIL", "sirh@localhost")
 
 BACKUP_STATUS_FILE = Path(env("BACKUP_STATUS_FILE", str(BASE_DIR / "backups" / "status.json")))

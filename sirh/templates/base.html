@@ -2,40 +2,55 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{% block title %}SIRH Basan{% endblock %}</title>
+<meta name="theme-color" content="#14424f">
+<title>{% block title %}{{ app_nom }}{% endblock %} · {{ app_nom }}</title>
 <link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
 <link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'vendor/bootstrap-icons.min.css' %}">
 <link rel="stylesheet" href="{% static 'css/app.css' %}">
 </head>
-<body>
+<body class="{% if user.is_authenticated %}app{% else %}public{% endif %}">
 {% if user.is_authenticated %}
-<nav class="navbar navbar-expand navbar-dark bg-basan px-3">
-  <a class="navbar-brand fw-semibold" href="{% url 'tableau:accueil' %}">SIRH Basan</a>
-  <div class="ms-auto d-flex align-items-center gap-3 text-white small">
-    <span>{{ user.get_full_name|default:user.username }}{% if hab.profil %} · {{ hab.profil }}{% endif %}</span>
-    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-light">Déconnexion</button></form>
+<header class="topbar">
+  <button class="btn btn-icone d-lg-none" type="button" data-bs-toggle="offcanvas" data-bs-target="#menu" aria-controls="menu" aria-label="Ouvrir le menu"><i class="bi bi-list"></i></button>
+  <a class="marque d-lg-none" href="{% url 'tableau:accueil' %}"><span class="marque-logo">RH</span><span>{{ app_nom }}</span></a>
+  <div class="topbar-titre d-none d-lg-block">{% block fil %}{% endblock %}</div>
+  <div class="dropdown ms-auto">
+    <button class="btn btn-utilisateur dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+      <span class="avatar">{{ user.first_name|default:user.username|slice:":1"|upper }}{{ user.last_name|slice:":1"|upper }}</span>
+      <span class="d-none d-md-inline text-start lh-sm"><span class="d-block fw-semibold">{{ user.get_full_name|default:user.username }}</span>{% if hab.profil %}<small class="text-muted">{{ hab.profil }}</small>{% endif %}</span>
+    </button>
+    <div class="dropdown-menu dropdown-menu-end shadow-sm">
+      <div class="px-3 py-2 small d-md-none"><strong>{{ user.get_full_name|default:user.username }}</strong>{% if hab.profil %}<br><span class="text-muted">{{ hab.profil }}</span>{% endif %}</div>
+      <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="dropdown-item"><i class="bi bi-box-arrow-right me-2"></i>Déconnexion</button></form>
+    </div>
   </div>
-</nav>
-<div class="d-flex">
-  <aside class="sidebar p-3">
+</header>
+<aside class="offcanvas-lg offcanvas-start sidebar" tabindex="-1" id="menu" aria-label="Menu principal">
+  <div class="sidebar-tete">
+    <a class="marque" href="{% url 'tableau:accueil' %}"><span class="marque-logo">RH</span><span>{{ app_nom }}</span></a>
+    <button type="button" class="btn-close btn-close-white d-lg-none" data-bs-dismiss="offcanvas" data-bs-target="#menu" aria-label="Fermer"></button>
+  </div>
+  <nav class="sidebar-nav">
     <div class="menu-titre">Accueil</div>
-    <a href="{% url 'tableau:accueil' %}">Alertes</a>
-    {% if menus_lisibles.KPI %}<a href="{% url 'tableau:kpi' %}">Tableau de bord KPI</a>{% endif %}
-    {% if menus_lisibles.COLLABORATEURS %}<div class="menu-titre">Administration du personnel</div>
-    <a href="{% url 'personnel:liste' %}">Collaborateurs et contrats</a>
-    {% if menus_ecriture.COLLABORATEURS %}<a href="{% url 'personnel:creer' %}">Créer un collaborateur</a>{% endif %}{% endif %}
+    <a href="{% url 'tableau:accueil' %}" class="{% if vue_active == 'tableau:accueil' %}actif{% endif %}"><i class="bi bi-bell"></i>Alertes</a>
+    {% if menus_lisibles.KPI %}<a href="{% url 'tableau:kpi' %}" class="{% if vue_active == 'tableau:kpi' %}actif{% endif %}"><i class="bi bi-bar-chart-line"></i>Tableau de bord KPI</a>{% endif %}
+    {% if menus_lisibles.COLLABORATEURS %}<div class="menu-titre">Personnel</div>
+    <a href="{% url 'personnel:liste' %}" class="{% if 'personnel:' in vue_active and vue_active != 'personnel:creer' %}actif{% endif %}"><i class="bi bi-people"></i>Collaborateurs et contrats</a>
+    {% if menus_ecriture.COLLABORATEURS %}<a href="{% url 'personnel:creer' %}" class="{% if vue_active == 'personnel:creer' %}actif{% endif %}"><i class="bi bi-person-plus"></i>Créer un collaborateur</a>{% endif %}{% endif %}
     {% if menus_lisibles.CONSIGNES_PAIE or menus_lisibles.TRAITEMENT_PAIE %}<div class="menu-titre">Paie</div>{% endif %}
-    {% if menus_lisibles.CONSIGNES_PAIE %}<a href="{% url 'paie:consignes' %}">Consignes de paie</a>{% endif %}
-    {% if menus_lisibles.TRAITEMENT_PAIE %}<a href="{% url 'paie:periodes' %}">Traitement, validation, clôture</a>{% endif %}
+    {% if menus_lisibles.CONSIGNES_PAIE %}<a href="{% url 'paie:consignes' %}" class="{% if vue_active == 'paie:consignes' %}actif{% endif %}"><i class="bi bi-pencil-square"></i>Consignes de paie</a>{% endif %}
+    {% if menus_lisibles.TRAITEMENT_PAIE %}<a href="{% url 'paie:periodes' %}" class="{% if vue_active == 'paie:periodes' or vue_active == 'paie:periode' or vue_active == 'paie:bulletin' %}actif{% endif %}"><i class="bi bi-calculator"></i>Traitement et clôture</a>{% endif %}
     {% if hab.est_admin %}<div class="menu-titre">Administration</div>
-    <a href="{% url 'admin:index' %}">Paramétrage et habilitations</a>
-    <a href="{% url 'admin:core_journalacces_changelist' %}">Journal de sécurité</a>{% endif %}
-  </aside>
-  <main class="flex-grow-1 p-4">
-    {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} py-2">{{ m }}</div>{% endfor %}
-    {% block content %}{% endblock %}
-  </main>
-</div>
+    <a href="{% url 'admin:index' %}"><i class="bi bi-sliders"></i>Paramétrage et habilitations</a>
+    <a href="{% url 'admin:core_journalacces_changelist' %}"><i class="bi bi-shield-lock"></i>Journal de sécurité</a>{% endif %}
+  </nav>
+  <div class="sidebar-pied">{{ app_nom }}</div>
+</aside>
+<main class="contenu">
+  {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} alert-dismissible fade show py-2">{{ m }}<button type="button" class="btn-close py-2" data-bs-dismiss="alert" aria-label="Fermer"></button></div>{% endfor %}
+  {% block content %}{% endblock %}
+</main>
 {% else %}{% block public %}{% endblock %}{% endif %}
 <script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
 {% block scripts %}{% endblock %}

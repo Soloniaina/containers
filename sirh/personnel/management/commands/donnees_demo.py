@@ -31,9 +31,17 @@ class Command(BaseCommand):
     def handle(self, *args, **opts):
         rnd = random.Random(42)
         div, _ = Division.objects.get_or_create(code="AGRO", defaults={"libelle": "Division Agroalimentaire"})
-        sm, _ = SocieteMere.objects.get_or_create(code="BSN", defaults={"libelle": "Basan Holding", "division": div})
-        soc_a, _ = Societe.objects.get_or_create(code="BSNIND", defaults={"libelle": "Basan Industrie", "societe_mere": sm})
-        soc_b, _ = Societe.objects.get_or_create(code="BSNAGR", defaults={"libelle": "Basan Agri", "societe_mere": sm,
+        # Anciens codes de démonstration renommés (bases créées avec une version précédente)
+        SocieteMere.objects.filter(code="BSN").update(code="GRP")
+        Societe.objects.filter(code="BSNIND").update(code="IND")
+        Societe.objects.filter(code="BSNAGR").update(code="AGR")
+        for ancien, nouveau in [("Administrateur SIRH", "Administrateur"),
+                                ("Gestionnaire paie Basan Industrie", "Gestionnaire paie Industrie")]:
+            if not Profil.objects.filter(nom=nouveau).exists():
+                Profil.objects.filter(nom=ancien).update(nom=nouveau)
+        sm, _ = SocieteMere.objects.update_or_create(code="GRP", defaults={"libelle": "Groupe (démo)", "division": div})
+        soc_a, _ = Societe.objects.update_or_create(code="IND", defaults={"libelle": "Société Industrie", "societe_mere": sm})
+        soc_b, _ = Societe.objects.update_or_create(code="AGR", defaults={"libelle": "Société Agri", "societe_mere": sm,
                                                                            "secteur": "AGRICOLE"})
         affs = []
         for soc in (soc_a, soc_b):
@@ -113,8 +121,8 @@ class Command(BaseCommand):
             PeriodePaie.objects.get_or_create(societe=soc, mois=mois)
 
         # Profils et comptes
-        admin_p, _ = Profil.objects.get_or_create(nom="Administrateur SIRH", defaults={"est_administrateur": True})
-        gest, _ = Profil.objects.get_or_create(nom="Gestionnaire paie Basan Industrie",
+        admin_p, _ = Profil.objects.get_or_create(nom="Administrateur", defaults={"est_administrateur": True})
+        gest, _ = Profil.objects.get_or_create(nom="Gestionnaire paie Industrie",
                                                defaults={"colleges": ["NON_CADRE", "CADRE", "SAISONNIER", "STAGIAIRE"]})
         gest.societes.set([soc_a])
         valid, _ = Profil.objects.get_or_create(nom="Validateur paie (DRH)", defaults={"colleges": ["NON_CADRE", "CADRE", "CADRE_SUP", "SAISONNIER", "STAGIAIRE"]})

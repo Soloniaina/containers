@@ -17,13 +17,18 @@ def statut_sauvegarde():
         return None
 
 
+ICONES = {"fin_essai": "hourglass-split", "fin_cdd": "calendar-x", "retraite": "person-walking",
+          "inaptes": "heart-pulse", "documents": "folder-x", "enfants_21": "people", "pieces_identite": "person-vcard"}
+
+
 @login_required
 def accueil(request):
     h = Habilitation(request.user)
     ctx = {"alertes": None, "kpi": None}
     if h.peut_lire(Menu.COLLABORATEURS) or h.peut_lire(Menu.CONTRATS):
         a = alertes.calculer(h)
-        ctx["alertes"] = [(cle, alertes.LIBELLES[cle], lignes) for cle, lignes in a.items()]
+        ctx["alertes"] = [(cle, alertes.LIBELLES[cle], lignes, ICONES.get(cle, "bell")) for cle, lignes in a.items()]
+        ctx["nb_alertes"] = sum(len(l) for l in a.values())
     if h.est_admin:
         ctx["sauvegarde"] = statut_sauvegarde()
     return render(request, "tableau/accueil.html", ctx)

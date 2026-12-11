@@ -5,7 +5,7 @@
 {% for e in form.non_field_errors %}<div class="alert alert-danger py-2">{{ e }}</div>{% endfor %}
 {% for titre, champs in form.sections %}
 <div class="card mb-3"><div class="card-header fw-semibold">{{ titre }}</div><div class="card-body"><div class="row">
-{% for f in champs %}{% include "_champ.html" with f=f col="col-md-3" %}{% endfor %}</div>
+{% for f in champs %}{% include "_champ.html" with f=f col="col-sm-6 col-xl-3" %}{% endfor %}</div>
 {% if forloop.counter == 2 %}
 <h2 class="h6 mt-3">Enfants à charge <small class="text-muted">(décomptés jusqu'à 21 ans)</small></h2>
 {% include "_formset.html" with fs=enfants libelle="Ajouter un enfant" %}

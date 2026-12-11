@@ -4,4 +4,4 @@ Bonjour,
 {% for l in lignes %}- {{ l.matricule }} | {{ l.contrat|default:"" }} | {{ l.nom }} | {{ l.direction|default:"" }} | {{ l.poste|default:"" }}{% if l.echeance %} | échéance {{ l.echeance|date:"d/m/Y" }}{% endif %}{% if l.manquants %} | manquants : {{ l.manquants }}{% endif %}{% if l.enfant %} | enfant : {{ l.enfant }}{% endif %}
 {% endfor %}{% endfor %}
 Cordialement,
-Le SIRH
+GESTION RH

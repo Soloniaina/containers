@@ -1,6 +1,6 @@
-<div class="{{ col|default:'col-md-4' }} mb-2">
+<div class="{{ col|default:'col-sm-6 col-xxl-4' }} mb-2">
   {% if f.field.widget.input_type == 'checkbox' %}
-  <div class="form-check mt-4">{{ f }} <label class="form-check-label" for="{{ f.id_for_label }}">{{ f.label }}</label></div>
+  <div class="form-check mt-sm-4">{{ f }} <label class="form-check-label" for="{{ f.id_for_label }}">{{ f.label }}</label></div>
   {% else %}
   <label class="form-label small mb-0" for="{{ f.id_for_label }}">{{ f.label }}{% if f.field.required %} <span class="text-danger">*</span>{% endif %}</label>
   {{ f }}{% endif %}
