@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block public %}
+<div class="container login-box">
+  <div class="card shadow-sm"><div class="card-body p-4">
+    <h1 class="h4 mb-1">SIRH Basan</h1>
+    <p class="text-muted small">Connectez-vous avec votre compte Windows (Active Directory).</p>
+    {% if form.errors %}<div class="alert alert-danger py-2">Identifiant ou mot de passe incorrect. Après 5 échecs, le compte est bloqué 30 minutes.</div>{% endif %}
+    <form method="post">{% csrf_token %}
+      <label class="form-label">Identifiant</label><input name="username" class="form-control mb-3" autocomplete="username" required autofocus>
+      <label class="form-label">Mot de passe</label><input name="password" type="password" class="form-control mb-3" autocomplete="current-password" required>
+      <input type="hidden" name="next" value="{{ next }}">
+      <button class="btn btn-primary w-100">Se connecter</button>
+    </form>
+  </div></div>
+</div>
+{% endblock %}

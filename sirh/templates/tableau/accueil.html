@@ -1,0 +1,12 @@
+{% extends "base.html" %}{% block title %}Accueil{% endblock %}
+{% block content %}
+<h1 class="h4">Bonjour {{ user.first_name|default:user.username }}</h1>
+{% if not hab.profil and not hab.est_admin %}<div class="alert alert-info">Votre compte est authentifié mais aucun profil d'habilitation ne vous est encore attribué. Contactez l'administrateur du SIRH.</div>{% endif %}
+{% if sauvegarde %}<div class="alert {% if sauvegarde.ok %}alert-success{% else %}alert-danger{% endif %} py-2">Dernière sauvegarde : {{ sauvegarde.date }} — {% if sauvegarde.ok %}réussie ({{ sauvegarde.taille }}, vérifiée : {{ sauvegarde.verifiee|yesno:"oui,non" }}){% else %}ÉCHEC : {{ sauvegarde.message }}{% endif %}</div>
+{% elif hab.est_admin %}<div class="alert alert-warning py-2">Aucune sauvegarde enregistrée. Vérifier la planification de <code>scripts/backup.sh</code>.</div>{% endif %}
+{% if alertes %}<div class="row">{% for cle, titre, lignes in alertes %}
+<div class="col-lg-6 mb-3"><div class="card h-100"><div class="card-header d-flex justify-content-between"><span>{{ titre }}</span><span class="badge {% if lignes %}text-bg-warning{% else %}text-bg-light{% endif %}">{{ lignes|length }}</span></div>
+{% if lignes %}<div class="card-body p-0"><table class="table table-sm mb-0">{% for l in lignes|slice:":8" %}<tr><td>{{ l.matricule }}</td><td>{{ l.nom }}</td><td class="small">{% firstof l.poste l.enfant %}</td><td class="small">{% if l.echeance %}{{ l.echeance|date:"d/m/Y" }}{% elif l.manquants %}{{ l.manquants }}{% endif %}</td></tr>{% endfor %}</table>
+{% if lignes|length > 8 %}<div class="small text-muted p-2">… et {{ lignes|length|add:"-8" }} autre(s)</div>{% endif %}</div>{% endif %}
+</div></div>{% endfor %}</div>{% endif %}
+{% endblock %}

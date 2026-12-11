@@ -1,0 +1,9 @@
+.venv
+db.sqlite3
+media
+backups
+.env
+deploy/secrets
+deploy/certs
+.git
+staticfiles

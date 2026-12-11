@@ -1,0 +1,28 @@
+{% extends "base.html" %}{% block title %}Paie {{ p }}{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-start mb-3">
+<div><h1 class="h4 mb-0">Paie {{ p.societe.libelle }} — {{ p.mois|date:"F Y" }}</h1>
+<div class="text-muted small">Statut : <strong>{{ p.get_statut_display }}</strong>
+{% if p.calculee_par %} · calculée par {{ p.calculee_par }} le {{ p.calculee_le|date:"d/m/Y H:i" }}{% endif %}
+{% if p.validee_par %} · validée par {{ p.validee_par }} le {{ p.validee_le|date:"d/m/Y H:i" }}{% endif %}
+{% if p.cloturee_par %} · clôturée par {{ p.cloturee_par }} le {{ p.cloturee_le|date:"d/m/Y H:i" }}{% endif %}</div></div>
+<div class="d-flex gap-2 flex-wrap">
+{% if p.modifiable and menus_ecriture.TRAITEMENT_PAIE %}<form method="post" action="{% url 'paie:lancer' p.pk %}" data-confirm="Lancer le traitement de paie pour {{ a_traiter }} contrat(s) ? Les bulletins existants seront recalculés (annule et remplace).">{% csrf_token %}<button class="btn btn-primary btn-sm">Lancer le traitement de paie</button></form>{% endif %}
+{% if p.statut == 'CALCULEE' and menus_ecriture.VALIDATION_PAIE %}<form method="post" action="{% url 'paie:valider' p.pk %}" data-confirm="Valider la paie ? Plus aucun changement ne sera possible sans dévalidation.">{% csrf_token %}<button class="btn btn-success btn-sm">Valider</button></form>{% endif %}
+{% if p.statut == 'VALIDEE' and menus_ecriture.VALIDATION_PAIE %}<form method="post" action="{% url 'paie:devalider' p.pk %}">{% csrf_token %}<button class="btn btn-outline-warning btn-sm">Dévalider</button></form>{% endif %}
+{% if p.statut == 'VALIDEE' and menus_ecriture.CLOTURE %}<form method="post" action="{% url 'paie:cloturer' p.pk %}" data-confirm="Clôturer définitivement la paie du mois ? Aucune information ne pourra plus être modifiée ni retraitée.">{% csrf_token %}<button class="btn btn-dark btn-sm">Clôturer</button></form>{% endif %}
+{% if bulletins %}<a class="btn btn-outline-secondary btn-sm" href="{% url 'paie:export_livre' p.pk %}">Exporter le livre de paie (Excel)</a>{% endif %}
+</div></div>
+<div class="row g-2 mb-3">
+<div class="col"><div class="card kpi-card card-body"><div class="libelle">Masse brute</div><div class="valeur">{{ totaux.brut|floatformat:0 }}</div></div></div>
+<div class="col"><div class="card kpi-card card-body"><div class="libelle">Cotisations salariales</div><div class="valeur">{{ totaux.cot|floatformat:0 }}</div></div></div>
+<div class="col"><div class="card kpi-card card-body"><div class="libelle">IRSA</div><div class="valeur">{{ totaux.irsa|floatformat:0 }}</div></div></div>
+<div class="col"><div class="card kpi-card card-body"><div class="libelle">Net à payer</div><div class="valeur">{{ totaux.net|floatformat:0 }}</div></div></div>
+<div class="col"><div class="card kpi-card card-body"><div class="libelle">Coût employeur</div><div class="valeur">{{ totaux.cout|floatformat:0 }}</div></div></div>
+<div class="col"><div class="card kpi-card card-body"><div class="libelle">ETP</div><div class="valeur">{{ totaux.etp|floatformat:1 }}</div></div></div>
+</div>
+<table class="table table-sm table-hover bg-white"><thead><tr><th>Matricule</th><th>Nom</th><th>Contrat</th><th>Cat.</th><th class="num">Jours</th><th class="num">Brut</th><th class="num">Cotis.</th><th class="num">IRSA</th><th class="num">Non soumises</th><th class="num">Net</th><th class="num">Solde congés</th></tr></thead>
+{% for b in bulletins %}<tr><td>{{ b.contrat.collaborateur.matricule }}</td><td><a href="{% url 'paie:bulletin' b.pk %}">{{ b.contrat.collaborateur.nom_complet }}</a></td><td>{{ b.contrat.numero }}</td><td>{{ b.contrat.categorie.code }}</td>
+<td class="num">{{ b.jours_travailles|floatformat:0 }}</td><td class="num">{{ b.brut|floatformat:0 }}</td><td class="num">{{ b.cotisations_salariales|floatformat:0 }}</td><td class="num">{{ b.irsa|floatformat:0 }}</td><td class="num">{{ b.non_soumises|floatformat:0 }}</td><td class="num fw-semibold">{{ b.net_a_payer|floatformat:0 }}</td><td class="num">{{ b.solde_conges }}</td></tr>
+{% empty %}<tr><td colspan="11" class="text-muted">Aucun bulletin : {{ a_traiter }} contrat(s) à traiter.</td></tr>{% endfor %}</table>
+{% endblock %}

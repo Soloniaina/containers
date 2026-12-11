@@ -1,0 +1,44 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}SIRH Basan{% endblock %}</title>
+<link rel="icon" href="{% static 'favicon.svg' %}" type="image/svg+xml">
+<link rel="stylesheet" href="{% static 'vendor/bootstrap.min.css' %}">
+<link rel="stylesheet" href="{% static 'css/app.css' %}">
+</head>
+<body>
+{% if user.is_authenticated %}
+<nav class="navbar navbar-expand navbar-dark bg-basan px-3">
+  <a class="navbar-brand fw-semibold" href="{% url 'tableau:accueil' %}">SIRH Basan</a>
+  <div class="ms-auto d-flex align-items-center gap-3 text-white small">
+    <span>{{ user.get_full_name|default:user.username }}{% if hab.profil %} · {{ hab.profil }}{% endif %}</span>
+    <form method="post" action="{% url 'logout' %}">{% csrf_token %}<button class="btn btn-sm btn-outline-light">Déconnexion</button></form>
+  </div>
+</nav>
+<div class="d-flex">
+  <aside class="sidebar p-3">
+    <div class="menu-titre">Accueil</div>
+    <a href="{% url 'tableau:accueil' %}">Alertes</a>
+    {% if menus_lisibles.KPI %}<a href="{% url 'tableau:kpi' %}">Tableau de bord KPI</a>{% endif %}
+    {% if menus_lisibles.COLLABORATEURS %}<div class="menu-titre">Administration du personnel</div>
+    <a href="{% url 'personnel:liste' %}">Collaborateurs et contrats</a>
+    {% if menus_ecriture.COLLABORATEURS %}<a href="{% url 'personnel:creer' %}">Créer un collaborateur</a>{% endif %}{% endif %}
+    {% if menus_lisibles.CONSIGNES_PAIE or menus_lisibles.TRAITEMENT_PAIE %}<div class="menu-titre">Paie</div>{% endif %}
+    {% if menus_lisibles.CONSIGNES_PAIE %}<a href="{% url 'paie:consignes' %}">Consignes de paie</a>{% endif %}
+    {% if menus_lisibles.TRAITEMENT_PAIE %}<a href="{% url 'paie:periodes' %}">Traitement, validation, clôture</a>{% endif %}
+    {% if hab.est_admin %}<div class="menu-titre">Administration</div>
+    <a href="{% url 'admin:index' %}">Paramétrage et habilitations</a>
+    <a href="{% url 'admin:core_journalacces_changelist' %}">Journal de sécurité</a>{% endif %}
+  </aside>
+  <main class="flex-grow-1 p-4">
+    {% for m in messages %}<div class="alert alert-{% if m.tags == 'error' %}danger{% else %}{{ m.tags }}{% endif %} py-2">{{ m }}</div>{% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</div>
+{% else %}{% block public %}{% endblock %}{% endif %}
+<script src="{% static 'vendor/bootstrap.bundle.min.js' %}"></script>
+{% block scripts %}{% endblock %}
+<script src="{% static 'js/app.js' %}"></script>
+</body>
+</html>

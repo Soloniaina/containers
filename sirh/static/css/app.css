@@ -1,0 +1,14 @@
+.bg-basan{background:#1f4e5f}
+.sidebar{width:250px;min-height:calc(100vh - 56px);background:#f4f6f8;border-right:1px solid #dde2e6}
+.sidebar a{display:block;padding:.3rem .5rem;color:#1f2d3d;text-decoration:none;border-radius:.3rem;font-size:.92rem}
+.sidebar a:hover{background:#e2e8ee}
+.menu-titre{font-size:.72rem;text-transform:uppercase;color:#6b7785;margin:1rem 0 .3rem;letter-spacing:.04em}
+.kpi-card .valeur{font-size:1.8rem;font-weight:600;color:#1f4e5f}
+.kpi-card .libelle{font-size:.8rem;color:#6b7785}
+.table-sm td,.table-sm th{font-size:.86rem}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.chart-box{position:relative;height:260px}
+.filigrane{position:absolute;top:35%;left:15%;font-size:5rem;color:rgba(200,0,0,.12);transform:rotate(-25deg);pointer-events:none}
+.bulletin{position:relative;max-width:900px;background:#fff}
+@media print{.sidebar,.navbar,.no-print{display:none!important}main{padding:0!important}}
+.login-box{max-width:420px;margin-top:10vh}

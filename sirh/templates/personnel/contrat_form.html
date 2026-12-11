@@ -1,0 +1,11 @@
+{% extends "base.html" %}{% block title %}Contrat{% endblock %}
+{% block content %}
+<h1 class="h4">{% if creation %}Nouveau contrat pour {{ col.nom_complet }} ({{ col.matricule }}){% else %}Modifier le contrat {{ contrat.numero }}{% endif %}</h1>
+<p class="text-muted small">Le collège et le groupe de préavis sont déduits de la catégorie ; la fin de période d'essai est calculée si elle est vide ; la date d'entrée dans la société est déduite du premier contrat.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+{% for e in form.non_field_errors %}<div class="alert alert-danger py-2">{{ e }}</div>{% endfor %}
+{% for titre, champs in form.sections %}<div class="card mb-3"><div class="card-header fw-semibold">{{ titre }}</div><div class="card-body"><div class="row">
+{% for f in champs %}{% include "_champ.html" with f=f col="col-md-3" %}{% endfor %}</div></div></div>{% endfor %}
+<button class="btn btn-primary">Enregistrer</button>
+<a class="btn btn-link" href="{% url 'personnel:detail' col.pk %}">Annuler</a>
+</form>{% endblock %}
